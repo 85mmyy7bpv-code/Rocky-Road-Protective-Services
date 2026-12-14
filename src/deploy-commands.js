@@ -13,17 +13,22 @@ for (const key of required) {
 const commands = [
   new SlashCommandBuilder()
     .setName("prompt")
-    .setDescription("Describe a server improvement for Rocky Road AI to plan.")
+    .setDescription("Ask Rocky Road AI to plan a server layout.")
     .addStringOption(option =>
-      option
-        .setName("request")
+      option.setName("request")
         .setDescription("What should the bot organize or create?")
         .setRequired(true)
         .setMaxLength(500)
     ),
   new SlashCommandBuilder()
+    .setName("serverinfo")
+    .setDescription("Show basic information about this Discord server."),
+  new SlashCommandBuilder()
+    .setName("channels")
+    .setDescription("List this server's categories and text channels."),
+  new SlashCommandBuilder()
     .setName("help")
-    .setDescription("Show Rocky Road AI commands and safety information."),
+    .setDescription("Show Rocky Road AI commands and safety limits."),
 ].map(command => command.toJSON());
 
 const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
@@ -35,7 +40,7 @@ const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);
       : Routes.applicationCommands(process.env.DISCORD_CLIENT_ID);
 
     await rest.put(route, { body: commands });
-    console.log("Rocky Road AI slash commands registered.");
+    console.log("Rocky Road AI slash commands registered successfully.");
   } catch (error) {
     console.error("Failed to register slash commands:", error);
     process.exit(1);
