@@ -181,8 +181,10 @@ client.on(Events.InteractionCreate, async interaction => {
         const embed = new EmbedBuilder()
           .setColor(0x19b9d5)
           .setTitle(guild.name)
-          .setThumbnail(guild.iconURL({ size: 256 }))
-          .addFields(
+          .setTitle(guild.name);
+        const guildIcon = guild.iconURL({ size: 256 });
+        if (guildIcon) embed.setThumbnail(guildIcon);
+        embed.addFields(
             { name: "Members", value: String(guild.memberCount), inline: true },
             { name: "Text channels", value: String(textCount), inline: true },
             { name: "Categories", value: String(categoryCount), inline: true }
