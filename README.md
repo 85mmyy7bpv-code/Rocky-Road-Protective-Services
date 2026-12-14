@@ -1,58 +1,38 @@
 # Rocky Road AI
 
-A Discord server organization assistant for the **Rocky Road Protective Services (RRPS)** in-game roleplay community.
+A lightweight Discord server organization assistant for the **Rocky Road Protective Services (RRPS)** in-game roleplay community.
 
-## Current features
+## Commands
 
-- `/prompt` — describe a server layout or channel setup you want.
-- AI-generated proposal preview before any changes are made.
-- Approve or cancel buttons; only the person who requested the proposal can use them.
-- `/help` — view commands and current limits.
-- Creates Discord categories and text channels only.
-- Requires the user to have **Manage Server** or **Administrator** permission.
+- `/prompt request:` Ask the AI to propose up to 3 categories with up to 6 text channels each. The requester reviews the plan and must approve it before creation.
+- `/serverinfo` Show the server's member count, text-channel count, and category count.
+- `/channels` List existing categories and their text channels.
+- `/help` Show commands and safety limits.
 
 ## Safety limits
 
-This first version does not delete existing channels, change permissions, edit roles, or moderate members. It only creates new categories and text channels after explicit approval. Review every proposal before approving it.
+This version only creates new categories and text channels after approval. It does not delete or rename existing channels, change roles or permissions, or moderate members. Only a member with **Manage Server** or **Administrator** can request and approve a layout. The bot also needs **Manage Channels** to apply it.
 
 ## Requirements
 
 - Node.js 20 or newer
-- A Discord application and bot created in the Discord Developer Portal
+- A Discord application and bot from the Discord Developer Portal
 - An OpenAI API key
 
 ## Setup
 
-1. Download or clone this repository.
-2. Copy `.env.example` to a new file named `.env`.
-3. Fill in `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `OPENAI_API_KEY` in `.env`.
-4. Invite the bot to your test server with the `bot` and `applications.commands` scopes. Grant only the permissions it needs: View Channels, Send Messages, Embed Links, and Manage Channels.
-5. Install packages:
+1. Copy `.env.example` to `.env`.
+2. Set `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, and `OPENAI_API_KEY` in `.env`.
+3. Optionally set `DISCORD_GUILD_ID` to your test server ID for instant command updates.
+4. Invite the bot with the `bot` and `applications.commands` scopes. Grant View Channels, Send Messages, Embed Links, and Manage Channels.
+5. Run `npm install`.
+6. Run `npm run deploy-commands` to register slash commands.
+7. Run `npm start` to start the bot.
 
-   ```bash
-   npm install
-   ```
+For a hosted deployment, configure the same variables in the host's private environment-variable settings. Do not upload your real `.env`, bot token, or AI key to GitHub. If a credential is exposed, rotate it immediately.
 
-6. Register slash commands:
+## Project files
 
-   ```bash
-   npm run deploy-commands
-   ```
-
-7. Start the bot:
-
-   ```bash
-   npm start
-   ```
-
-For quick command updates during testing, set `DISCORD_GUILD_ID` in `.env` to your test server ID. Leave it blank to register commands globally.
-
-## Keep credentials private
-
-Never commit your real `.env` file, Discord bot token, or AI API key. The `.gitignore` file excludes `.env` by default. If a token is ever exposed, reset it in the provider's developer settings immediately.
-
-## Project layout
-
-- `src/index.js` — bot runtime and interaction handling
+- `src/index.js` — bot runtime and command handling
 - `src/deploy-commands.js` — slash-command registration
-- `.env.example` — required configuration template
+- `.env.example` — configuration template
