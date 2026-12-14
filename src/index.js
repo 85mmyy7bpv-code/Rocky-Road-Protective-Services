@@ -27,6 +27,34 @@ const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 const pendingPlans = new Map();
 const PLAN_TTL_MS = 10 * 60 * 1000;
+const PROMPT_COOLDOWN_MS = 10 * 1000;
+const PROMPT_WINDOW_MS = 10 * 60 * 1000;
+const PROMPT_MAX_PER_WINDOW = 4;
+const MAX_PENDING_PER_USER = 2;
+const promptUsage = new Map();
+
+function checkPromptRateLimit(guildId, userId) {
+  const key = `${guildId}:${userId}`;
+  const now = Date.now();
+  const recent = (promptUsage.get(key) || []).filter(time => now - time < PROMPT_WINDOW_MS);
+
+  if (recent.length && now - recent[recent.length - 1] < PROMPT_COOLDOWN_MS) {
+    return { allowed: false, reason: "Please wait a few seconds before using /prompt again." };
+  }
+  if (recent.length >= PROMPT_MAX_PER_WINDOW) {
+    return { allowed: false, reason: "You've reached the /prompt limit. Try again in a few minutes." };
+  }
+
+  recent.push(now);
+  promptUsage.set(key, recent);
+  return { allowed: true };
+}
+
+function pendingCountFor(guildId, userId) {
+  return [...pendingPlans.values()].filter(plan =>
+    plan.guildId === guildId && plan.userId === userId
+  ).length;
+}
 
 const commands = [
   new SlashCommandBuilder()
@@ -230,9 +258,20 @@ client.on(Events.InteractionCreate, async interaction => {
           return interaction.reply({ content: "I need the Manage Channels permission to create the approved layout. Please ask a server administrator to grant it.", ephemeral: true });
         }
 
+        const rateCheck = checkPromptRateLimit(interaction.guild.id, interaction.user.id);
+        if (!rateCheck.allowed) {
+          return interaction.reply({ content: rateCheck.reason, ephemeral: true });
+        }
+        if (pendingCountFor(interaction.guild.id, interaction.user.id) >= MAX_PENDING_PER_USER) {
+          return interaction.reply({ content: "You already have two pending proposals. Approve or cancel one before creating another.", ephemeral: true });
+        }
+
         await interaction.deferReply({ ephemeral: true });
         try {
-          const requestText = interaction.options.getString("request", true);
+          const requestText = interaction.options.getString("request", true).trim();
+          if (!requestText || requestText.length > 500) {
+            return interaction.editReply({ content: "Your request must be between 1 and 500 characters." });
+          }
           const plan = await createPlan(requestText, interaction.guild.name);
           const planId = crypto.randomUUID();
           pendingPlans.set(planId, {
