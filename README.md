@@ -36,3 +36,15 @@ For a hosted deployment, configure the same variables in the host's private envi
 - `src/index.js` — bot runtime and command handling
 - `src/deploy-commands.js` — slash-command registration
 - `.env.example` — configuration template
+
+
+## Prompt firewall
+
+Rocky Road AI includes lightweight anti-abuse protections:
+- A 10-second cooldown between `/prompt` requests per user and server.
+- A maximum of 4 prompt requests per user in a rolling 10-minute window.
+- At most 2 pending proposals per user in a server.
+- Prompt length validation and category-name cleanup.
+- Existing permission checks and explicit approval before channel creation remain in place.
+
+These are application-level safeguards, not a network firewall or a replacement for Discord's own security settings.
