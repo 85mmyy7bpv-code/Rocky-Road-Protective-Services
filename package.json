@@ -1,0 +1,19 @@
+{
+  "name": "rocky-road-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Discord server management assistant for Rocky Road Protective Services roleplay",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "deploy-commands": "node src/deploy-commands.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "discord.js": "^14.22.1",
+    "dotenv": "^16.6.1",
+    "openai": "^5.12.2"
+  }
+}
